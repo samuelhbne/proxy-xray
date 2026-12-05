@@ -85,7 +85,7 @@ while true ; do
             Jrules=`echo "${Jrules}" | jq --arg igndomain "geosite:apple-cn" \
             '.rules += [{"type":"field","outboundTag":"direct","domain":[$igndomain]}]'`
             Jrules=`echo "${Jrules}" | jq --arg igndomain "geosite:google-cn" \
-            '.rules += [{"type":"field","outboundTag":"direct","domain":[$igndomain]}]'`
+            '.rules += [{"type":"field","outboundTag":"proxy","domain":[$igndomain]}]'`
             Jrules=`echo "${Jrules}" | jq --arg igndomain "geosite:geolocation-cn" \
             '.rules += [{"type":"field","outboundTag":"direct","domain":[$igndomain]}]'`
             Jrules=`echo "${Jrules}" | jq --arg igndomain "geosite:cn" \
