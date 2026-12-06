@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "VLESS-GRPC-TLS proxy builder"
-    >&2 echo -e "Usage: proxy-lgt <id@domain.com:443:svcname>[,fingerprint=safari][,alpn=h3]"
+    >&2 echo -e "Usage: proxy-lgt <id@domain.com:443:svcname>[,fingerprint=chrome][,alpn=h3]"
 }
 
 if [ -z "$1" ]; then
@@ -10,7 +10,7 @@ if [ -z "$1" ]; then
     usage; exit 1
 fi
 
-# id@domain.com:443:/svcpath,fingerprint=safari
+# id@domain.com:443:/svcpath,fingerprint=chrome
 args=(`echo $1 |tr ',' ' '`)
 dest="${args[0]}"
 for ext_opt in "${args[@]}"
@@ -35,7 +35,7 @@ host="${options[0]}"
 port="${options[1]}"
 path="${options[2]}"
 
-if [ -z "${fingerprint}" ]; then fingerprint="safari"; fi
+if [ -z "${fingerprint}" ]; then fingerprint="chrome"; fi
 
 if [ -z "${id}" ]; then >&2 echo -e "Error: id undefined.\n"; usage; exit 1; fi
 

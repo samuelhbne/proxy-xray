@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "TROJAN-WS-TLS proxy builder"
-    >&2 echo -e "Usage: proxy-twt <password@domain.com:443:/websocket>[,fingerprint=safari]"
+    >&2 echo -e "Usage: proxy-twt <password@domain.com:443:/websocket>[,fingerprint=chrome]"
 }
 
 if [ -z "$1" ]; then
@@ -10,7 +10,7 @@ if [ -z "$1" ]; then
     usage; exit 1
 fi
 
-# password@domain.com:443:/websocket,fingerprint=safari
+# password@domain.com:443:/websocket,fingerprint=chrome
 args=(`echo $1 |tr ',' ' '`)
 dest="${args[0]}"
 for ext_opt in "${args[@]}"
@@ -36,7 +36,7 @@ port="${options[1]}"
 path="${options[2]}"
 passwd="${id}"
 
-if [ -z "${fingerprint}" ]; then fingerprint="safari"; fi
+if [ -z "${fingerprint}" ]; then fingerprint="chrome"; fi
 
 if [ -z "${passwd}" ]; then >&2 echo -e "Error: password undefined.\n"; usage; exit 1; fi
 

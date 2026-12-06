@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "VLESS-TCP-TLS proxy builder"
-    >&2 echo -e "Usage: proxy-ltt <id@domain.com:443>[,xtls][,fingerprint=safari]"
+    >&2 echo -e "Usage: proxy-ltt <id@domain.com:443>[,xtls][,fingerprint=chrome]"
 }
 
 if [ -z "$1" ]; then
@@ -10,7 +10,7 @@ if [ -z "$1" ]; then
     usage; exit 1
 fi
 
-# id@domain.com:443,fingerprint=safari
+# id@domain.com:443,fingerprint=chrome
 args=(`echo $1 |tr ',' ' '`)
 dest="${args[0]}"
 for ext_opt in "${args[@]}"
@@ -37,7 +37,7 @@ options=(`echo ${options[1]} |tr ':' ' '`)
 host="${options[0]}"
 port="${options[1]}"
 
-if [ -z "${fingerprint}" ]; then fingerprint="safari"; fi
+if [ -z "${fingerprint}" ]; then fingerprint="chrome"; fi
 
 if [ -z "${id}" ]; then >&2 echo -e "Error: id undefined.\n"; usage; exit 1; fi
 
