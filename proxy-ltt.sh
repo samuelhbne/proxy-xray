@@ -55,9 +55,10 @@ Jvnext=`jq -nc --arg host "${host}" --arg port "${port}" --argjson juser "${Juse
 '. += {"address":$host,"port":($port|tonumber),"users":[$juser]}' `
 
 # Stream Settings
-Jalpn=`printf '%s\n' "${ALPN[@]}"|jq -R|jq -sc`
+Jalpn=$(printf '%s\n' "${ALPN[@]}" | jq -R 'select(length > 0)' | jq -sc)
 JstreamSettings=`jq -nc --arg serverName "${serverName}" --arg fingerprint "${fingerprint}" --argjson Jalpn "${Jalpn}" \
 '. += {"network":"tcp","security":"tls","tlsSettings":{"serverName":$serverName,"fingerprint":$fingerprint,"alpn":$Jalpn}}' `
+JstreamSettings=$(echo "${JstreamSettings}" | jq -c 'if .tlsSettings.alpn == [] then del(.tlsSettings.alpn) else . end')
 
 Jproxy=`jq -nc --arg host "${host}" --argjson jvnext "${Jvnext}" --argjson jstreamSettings "${JstreamSettings}" \
 '. += { "tag":"proxy","protocol":"vless","settings":{"vnext":[$jvnext]},"streamSettings":$jstreamSettings}' `
