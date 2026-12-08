@@ -28,6 +28,7 @@ do
                 pu|packet-up) mode="packet-up" ;;
                 su|stream-up) mode="stream-up" ;;
                 so|stream-one) mode="stream-one" ;;
+                *) >&2 echo "Unknown mode: ${kv[1]}"; exit 1 ;;
             esac
             ;;
         s|serverName)

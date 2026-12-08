@@ -22,13 +22,13 @@ do
                 pu|packet-up) mode="packet-up" ;;
                 su|stream-up) mode="stream-up" ;;
                 so|stream-one) mode="stream-one" ;;
-                *) echo "Unknown mode: ${kv[1]}"; exit 1 ;;
+                *) >&2 echo "Unknown mode: ${kv[1]}"; exit 1 ;;
             esac
             ;;
     esac
 done
 # id@domain.com:443:/webpath
-options=(`echo $1 |tr '@' ' '`)
+options=(`echo $dest |tr '@' ' '`)
 id="${options[0]}"
 options=(`echo ${options[1]} |tr ':' ' '`)
 host="${options[0]}"
