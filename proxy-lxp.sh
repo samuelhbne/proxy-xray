@@ -10,7 +10,7 @@ if [ -z "$1" ]; then
     usage; exit 1
 fi
 
-# id@domain.com:443:/webpath,alpn=h3,fingerprint=chrome,mode=packet-up/stream-up/stream-one
+# id@domain.com:443:/webpath,alpn=h3,fingerprint=chrome,mode=packet-up
 args=(`echo $1 |tr ',' ' '`)
 dest="${args[0]}"
 for ext_opt in "${args[@]}"
