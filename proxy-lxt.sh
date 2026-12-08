@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "VLESS-XHTTP-TLS proxy builder"
-    >&2 echo -e "Usage: proxy-lxt <id@domain.com:443:/webpath>[,fingerprint=chrome][,alpn=h3]"
+    >&2 echo -e "Usage: proxy-lxt <id@domain.com:443:/webpath>[,fingerprint=chrome][,alpn=h3][,mode=packet-up/stream-up/stream-one]"
 }
 
 if [ -z "$1" ]; then
@@ -10,7 +10,7 @@ if [ -z "$1" ]; then
     usage; exit 1
 fi
 
-# id@domain.com:443:/webpath,fingerprint=chrome
+# id@domain.com:443:/webpath,fingerprint=chrome,mode=packet-up/stream-up/stream-one
 args=(`echo $1 |tr ',' ' '`)
 dest="${args[0]}"
 for ext_opt in "${args[@]}"
@@ -20,8 +20,12 @@ do
         a|alpn)
             ALPN+=("${kv[1]}")
             ;;
-        s|serverName)
-            serverName="${kv[1]}"
+        m|mode)
+            case "${kv[1]}" in
+                pu|packet-up) mode="packet-up" ;;
+                su|stream-up) mode="stream-up" ;;
+                so|stream-one) mode="stream-one" ;;
+            esac
             ;;
         f|fingerprint)
             fingerprint="${kv[1]}"
@@ -57,6 +61,8 @@ Jalpn=$(printf '%s\n' "${ALPN[@]}" | jq -R 'select(length > 0)' | jq -sc)
 JstreamSettings=`jq -nc --arg serverName "${serverName}" --arg fingerprint "${fingerprint}" --arg path "${path}" --argjson Jalpn "${Jalpn}" \
 '. += {"network":"xhttp","security":"tls","tlsSettings":{"serverName":$serverName,"fingerprint":$fingerprint,"alpn":$Jalpn},"xhttpSettings":{"path":$path}}' `
 JstreamSettings=$(echo "${JstreamSettings}" | jq -c 'if .tlsSettings.alpn == [] then del(.tlsSettings.alpn) else . end')
+JstreamSettings=$(echo "${JstreamSettings}" | jq -c --arg mode "${mode}" \
+  'if $mode != "" then .xhttpSettings.mode = $mode else . end')
 
 Jproxy=`jq -nc --arg host "${host}" --argjson jvnext "${Jvnext}" --argjson jstreamSettings "${JstreamSettings}" \
 '. += { "tag":"proxy","protocol":"vless","settings":{"vnext":[$jvnext]},"streamSettings":$jstreamSettings}' `
