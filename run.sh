@@ -18,6 +18,9 @@ usage() {
     echo "    --lttx <VLESS-TCP-TLS-XTLS option>    id@host:port"
     echo "    --lwp  <VLESS-WS-PLN option>          id@host:port:/wspath"
     echo "    --lwt  <VLESS-WS-TLS option>          id@host:port:/wspath"
+    echo "    --lxp  <VLESS-XHTTP-PLN option>       id@host:port:/webpath"
+    echo "    --lxt  <VLESS-XHTTP-TLS option>       id@host:port:/webpath[,alpn=h3]"
+    echo "    --lxt3 <VLESS-XHTTP-TLS-HTTP3 option> id@host:port:/webpath"
     echo "    --mtt  <VMESS-TCP-TLS option>         id@host:port"
     echo "    --mwp  <VMESS-WS-PLN option>          id@host:port:/wspath"
     echo "    --mwt  <VMESS-WS-TLS option>          id@host:port:/wspath"
@@ -43,12 +46,12 @@ usage() {
 
 Jrules='{"rules":[]}'
 
-TEMP=`getopt -o j:di --long lgp:,lgr:,lgt:,lsp:,lst:,lst3:,ltr:,ltrx:,ltt:,lttx:,lwp:,lwt:,mtt:,mwp:,mwt:,ttt:,twp:,twt:,stdin,debug,dns:,dns-local:,dns-local-cn,domain-direct:,domain-proxy:,domain-block:,ip-direct:,ip-proxy:,ip-block:,cn-direct,rules-path:json: -n "$0" -- $@`
+TEMP=`getopt -o j:di --long lgp:,lgr:,lgt:,lsp:,lst:,lst3:,ltr:,ltrx:,ltt:,lttx:,lwp:,lwt:,lxp:,lxt:,lxt3:,mtt:,mwp:,mwt:,ttt:,twp:,twt:,stdin,debug,dns:,dns-local:,dns-local-cn,domain-direct:,domain-proxy:,domain-block:,ip-direct:,ip-proxy:,ip-block:,cn-direct,rules-path:json: -n "$0" -- $@`
 if [ $? != 0 ] ; then usage; exit 1 ; fi
 eval set -- "$TEMP"
 while true ; do
     case "$1" in
-        --lgp|--lgr|--lgt|--lsp|--lst|--ltr|--ltt|--lwp|--lwt|--mtt|--mwp|--mwt|--ttt|--twp|--twt)
+        --lgp|--lgr|--lgt|--lsp|--lst|--ltr|--ltt|--lwp|--lwt|--lxp|--lxt|--mtt|--mwp|--mwt|--ttt|--twp|--twt)
             subcmd=`echo "$1"|tr -d "\-\-"`
             PXCMD="$DIR/proxy-${subcmd}.sh $2"
             shift 2
@@ -61,7 +64,12 @@ while true ; do
             ;;
         --lst3)
             # Alias of --lst options
-            # splitHTTP is the only option for H3 support from Xray-Core so far.
+            subcmd=`echo $1|tr -d '\-\-'|tr -d 3`
+            PXCMD="$DIR/proxy-${subcmd}.sh $2,alpn=h3"
+            shift 2
+            ;;
+        --lxt3)
+            # Alias of --lxt options
             subcmd=`echo $1|tr -d '\-\-'|tr -d 3`
             PXCMD="$DIR/proxy-${subcmd}.sh $2,alpn=h3"
             shift 2
