@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "VLESS-XHTTP-PLAIN proxy builder"
-    >&2 echo -e "Usage: proxy-lxp <id@domain.com:80:/webpath>[,alpn=h3][,fingerprint=chrome][,mode=packet-up/stream-up/stream-one]"
+    >&2 echo -e "Usage: proxy-lxp <id@domain.com:80:/webpath>[,mode=packet-up|stream-up|stream-one]"
 }
 
 if [ -z "$1" ]; then
@@ -17,21 +17,17 @@ for ext_opt in "${args[@]}"
 do
     kv=(`echo $ext_opt |tr '=' ' '`)
     case "${kv[0]}" in
-        a|alpn)
-            ALPN+=("${kv[1]}")
-            ;;
         m|mode)
             case "${kv[1]}" in
                 pu|packet-up) mode="packet-up" ;;
                 su|stream-up) mode="stream-up" ;;
                 so|stream-one) mode="stream-one" ;;
+                *) echo "Unknown mode: ${kv[1]}"; exit 1 ;;
             esac
             ;;
-        f|fingerprint)
-            fingerprint="${kv[1]}"
-            ;;
     esac
-done# id@domain.com:443:/webpath
+done
+# id@domain.com:443:/webpath
 options=(`echo $1 |tr '@' ' '`)
 id="${options[0]}"
 options=(`echo ${options[1]} |tr ':' ' '`)

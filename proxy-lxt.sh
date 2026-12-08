@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "VLESS-XHTTP-TLS proxy builder"
-    >&2 echo -e "Usage: proxy-lxt <id@domain.com:443:/webpath>[,fingerprint=chrome][,alpn=h3][,mode=packet-up/stream-up/stream-one]"
+    >&2 echo -e "Usage: proxy-lxt <id@domain.com:443:/webpath>[,fingerprint=chrome][,alpn=h3][,mode=packet-up|stream-up|stream-one]"
 }
 
 if [ -z "$1" ]; then
@@ -20,6 +20,9 @@ do
         a|alpn)
             ALPN+=("${kv[1]}")
             ;;
+        f|fingerprint)
+            fingerprint="${kv[1]}"
+            ;;
         m|mode)
             case "${kv[1]}" in
                 pu|packet-up) mode="packet-up" ;;
@@ -27,8 +30,8 @@ do
                 so|stream-one) mode="stream-one" ;;
             esac
             ;;
-        f|fingerprint)
-            fingerprint="${kv[1]}"
+        s|serverName)
+            serverName="${kv[1]}"
             ;;
     esac
 done

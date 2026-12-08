@@ -19,7 +19,7 @@ usage() {
     echo "    --lwp  <VLESS-WS-PLN option>          id@host:port:/wspath"
     echo "    --lwt  <VLESS-WS-TLS option>          id@host:port:/wspath"
     echo "    --lxp  <VLESS-XHTTP-PLN option>       id@host:port:/webpath"
-    echo "    --lxt  <VLESS-XHTTP-TLS option>       id@host:port:/webpath[,alpn=h3]"
+    echo "    --lxt  <VLESS-XHTTP-TLS option>       id@host:port:/webpath[,alpn=h3][,mode=packet-up|stream-up|stream-one]"
     echo "    --lxt3 <VLESS-XHTTP-TLS-HTTP3 option> id@host:port:/webpath"
     echo "    --mtt  <VMESS-TCP-TLS option>         id@host:port"
     echo "    --mwp  <VMESS-WS-PLN option>          id@host:port:/wspath"
