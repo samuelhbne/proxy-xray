@@ -20,19 +20,21 @@ urlencode() {
 PROTOCOL=`cat $XCONF | jq -r '.outbounds[0].protocol'`
 case "${PROTOCOL}" in
     vless)
-        XHOST=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].address'`
-        XPORT=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].port'`
-        WPATH=`cat $XCONF | jq -r '.outbounds[0].streamSettings.wsSettings.path'`
-        SPATH=`cat $XCONF | jq -r '.outbounds[0].streamSettings.splithttpSettings.path'`
-        SVCNAME=`cat $XCONF | jq -r '.outbounds[0].streamSettings.grpcSettings.serviceName'`
-        UUID=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].users[0].id'`
-        XENCRYPT=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].users[0].encryption'`
-        XSEC=`cat $XCONF | jq -r '.outbounds[0].streamSettings.security'`
-        RPBK=`cat $XCONF | jq -r '.outbounds[0].streamSettings.realitySettings.publicKey'`
-        RSNI=`cat $XCONF | jq -r '.outbounds[0].streamSettings.realitySettings.serverName'`
-        RSID=`cat $XCONF | jq -r '.outbounds[0].streamSettings.realitySettings.shortId'`
-        XNETWORK=`cat $XCONF | jq -r '.outbounds[0].streamSettings.network'`
-        XFLOW=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].users[0].flow'`
+        XHOST=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].address // empty'`
+        XPORT=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].port // empty'`
+        WPATH=`cat $XCONF | jq -r '.outbounds[0].streamSettings.wsSettings.path // empty'`
+        SPATH=`cat $XCONF | jq -r '.outbounds[0].streamSettings.splithttpSettings.path // empty'`
+        SVCNAME=`cat $XCONF | jq -r '.outbounds[0].streamSettings.grpcSettings.serviceName // empty'`
+        UUID=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].users[0].id // empty'`
+        XENCRYPT=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].users[0].encryption // empty'`
+        XSEC=`cat $XCONF | jq -r '.outbounds[0].streamSettings.security // empty'`
+        RPBK=`cat $XCONF | jq -r '.outbounds[0].streamSettings.realitySettings.publicKey // empty'`
+        RSNI=`cat $XCONF | jq -r '.outbounds[0].streamSettings.realitySettings.serverName // empty'`
+        RSID=`cat $XCONF | jq -r '.outbounds[0].streamSettings.realitySettings.shortId // empty'`
+        XPATH=`cat $XCONF | jq -r '.outbounds[0].streamSettings.xhttpSettings.path // empty'`
+        XMODE=`cat $XCONF | jq -r '.outbounds[0].streamSettings.xhttpSettings.mode // empty'`
+        XNETWORK=`cat $XCONF | jq -r '.outbounds[0].streamSettings.network // empty'`
+        XFLOW=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].users[0].flow // empty'`
         TSNI=`cat $XCONF | jq -r '.outbounds[0].streamSettings.tlsSettings.serverName // empty'`
         TALPN=`cat $XCONF | jq -r '.outbounds[0].streamSettings.tlsSettings.alpn // empty | join(",")'`
         XFP=`cat $XCONF | jq -r '.outbounds[0].streamSettings | (.tlsSettings.fingerprint // .realitySettings.fingerprint) // empty'`
@@ -41,6 +43,8 @@ case "${PROTOCOL}" in
         if [ -n "${XFLOW}" ]; then XURL="${XURL}&flow=${XFLOW}"; fi
         if [ -n "${WPATH}" ]; then XURL="${XURL}&path=$(urlencode ${WPATH})"; fi
         if [ -n "${SPATH}" ]; then XURL="${XURL}&path=$(urlencode ${SPATH})"; fi
+        if [ -n "${XPATH}" ]; then XURL="${XURL}&path=$(urlencode ${XPATH})"; fi
+        if [ -n "${XMODE}" ]; then XURL="${XURL}&mode=${XMODE}"; fi
         if [ -n "${SVCNAME}" ]; then XURL="${XURL}&serviceName=${SVCNAME}&mode=gun"; fi
         if [ -n "${RPBK}" ]; then XURL="${XURL}&pbk=${RPBK}"; fi
         if [ -n "${RSNI}" ]; then XURL="${XURL}&sni=${RSNI}"; fi
