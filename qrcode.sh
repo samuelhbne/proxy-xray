@@ -33,14 +33,21 @@ case "${PROTOCOL}" in
         RSID=`cat $XCONF | jq -r '.outbounds[0].streamSettings.realitySettings.shortId'`
         XNETWORK=`cat $XCONF | jq -r '.outbounds[0].streamSettings.network'`
         XFLOW=`cat $XCONF | jq -r '.outbounds[0].settings.vnext[0].users[0].flow'`
+        TSNI=`cat $XCONF | jq -r '.outbounds[0].streamSettings.tlsSettings.serverName // empty'`
+        TALPN=`cat $XCONF | jq -r '.outbounds[0].streamSettings.tlsSettings.alpn // empty | join(",")'`
+        XFP=`cat $XCONF | jq -r '.outbounds[0].streamSettings | (.tlsSettings.fingerprint // .realitySettings.fingerprint) // empty'`
+
         XURL="${PROTOCOL}://${UUID}@${XHOST}:${XPORT}?security=${XSEC}&type=${XNETWORK}"
-        if [ "${XFLOW}" != "null" ]; then XURL="${XURL}&flow=${XFLOW}"; fi
-        if [ "${WPATH}" != "null" ]; then XURL="${XURL}&path=$(urlencode ${WPATH})"; fi
-        if [ "${SPATH}" != "null" ]; then XURL="${XURL}&path=$(urlencode ${SPATH})"; fi
-        if [ "${SVCNAME}" != "null" ]; then XURL="${XURL}&serviceName=${SVCNAME}&mode=gun"; fi
-        if [ "${RPBK}" != "null" ]; then XURL="${XURL}&pbk=${RPBK}"; fi
-        if [ "${RSNI}" != "null" ]; then XURL="${XURL}&sni=${RSNI}"; fi
-        if [ "${RSID}" != "null" ]; then XURL="${XURL}&sid=${RSID}"; fi
+        if [ -n "${XFLOW}" ]; then XURL="${XURL}&flow=${XFLOW}"; fi
+        if [ -n "${WPATH}" ]; then XURL="${XURL}&path=$(urlencode ${WPATH})"; fi
+        if [ -n "${SPATH}" ]; then XURL="${XURL}&path=$(urlencode ${SPATH})"; fi
+        if [ -n "${SVCNAME}" ]; then XURL="${XURL}&serviceName=${SVCNAME}&mode=gun"; fi
+        if [ -n "${RPBK}" ]; then XURL="${XURL}&pbk=${RPBK}"; fi
+        if [ -n "${RSNI}" ]; then XURL="${XURL}&sni=${RSNI}"; fi
+        if [ -n "${RSID}" ]; then XURL="${XURL}&sid=${RSID}"; fi
+        if [ -n "${TSNI}" ]; then XURL="${XURL}&sni=${TSNI}"; fi
+        if [ -n "${TALPN}" ]; then XURL="${XURL}&alpn=$(urlencode ${TALPN})"; fi
+        if [ -n "${XFP}" ]; then XURL="${XURL}&fp=${XFP}"; fi
         XURL="${XURL}#${XHOST}:${XPORT}"
         ;;
     vmess)

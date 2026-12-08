@@ -52,6 +52,7 @@ COPY proxy-lwp.sh   /proxy-lwp.sh
 COPY proxy-lwt.sh   /proxy-lwt.sh
 
 COPY proxy-lxp.sh   /proxy-lxp.sh
+COPY proxy-lxr.sh   /proxy-lxp.sh
 COPY proxy-lxt.sh   /proxy-lxt.sh
 
 COPY proxy-mtt.sh   /proxy-mtt.sh

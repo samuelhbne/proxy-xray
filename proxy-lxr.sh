@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "VLESS-XHTTP-REALITY proxy builder"
-    >&2 echo -e "Usage: proxy-lxr <id@domain.com:443:/webpath><d=yahoo.com>,pub=xxxx[,shortId=abcd][,fingerprint=chrome][,mode=packet-up|stream-up|stream-one]"
+    >&2 echo -e "Usage: proxy-lxr <id@domain.com:443:/webpath>,<d=yahoo.com>,pub=xxxx[,shortId=abcd][,fingerprint=chrome][,mode=packet-up|stream-up|stream-one]"
 }
 
 if [ -z "$1" ]; then
@@ -62,7 +62,7 @@ if [ -z "${port}" ]; then port=443; fi
 if ! [ "${port}" -eq "${port}" ] 2>/dev/null; then >&2 echo -e "Port number must be numeric.\n"; exit 1; fi
 
 # User settings
-Jusers=`jq -nc --arg uuid "${id}" --arg flow "${flow}" '. += {"flow":$flow,"id":$uuid,"encryption":"none","level":0}'`
+Jusers=`jq -nc --arg uuid "${id}" '. += {"id":$uuid,"encryption":"none","level":0}'`
 
 # Vnext settings
 Jvnext=`jq -nc --arg host "${host}" --arg port "${port}" --argjson juser "${Jusers}" \
@@ -70,7 +70,10 @@ Jvnext=`jq -nc --arg host "${host}" --arg port "${port}" --argjson juser "${Juse
 
 # Stream Settings
 JstreamSettings=`jq -nc --arg serverName "${serverName}" --arg publicKey "${publicKey}" --arg shortId "${shortId}" --arg fingerprint "${fingerprint}" --arg path "${path}" \
-'. += {"network":"grpc","security":"reality","realitySettings":{"publicKey":$publicKey,"serverName":$serverName,"shortId":$shortId,"fingerprint":$fingerprint},"grpcSettings":{"serviceName":$path}}' `
+'. += {"network":"xhttp","security":"reality","realitySettings":{"publicKey":$publicKey,"serverName":$serverName,"shortId":$shortId,"fingerprint":$fingerprint},"xhttpSettings":{"path":$path}}' `
+JstreamSettings=$(echo "${JstreamSettings}" | jq -c --arg mode "${mode}" \
+  'if $mode != "" then .xhttpSettings.mode = $mode else . end')
+
 
 Jproxy=`jq -nc --arg host "${host}" --argjson jvnext "${Jvnext}" --argjson jstreamSettings "${JstreamSettings}" \
 '. += { "tag":"proxy","protocol":"vless","settings":{"vnext":[$jvnext]},"streamSettings":$jstreamSettings}' `
