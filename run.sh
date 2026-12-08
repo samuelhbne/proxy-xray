@@ -7,17 +7,21 @@ XCONF=/tmp/proxy-xray.json
 usage() {
     echo "proxy-xray <connection-options>"
     echo "    --lgp  <VLESS-GRPC-PLN option>        id@host:port:svcname"
-    echo "    --lgr  <VLESS-GRPC-RLTY option>       id@host:port:svcname,d=fakedest.com,pub=xxxx[,shortId=abcd]"
+    echo "    --lgr  <VLESS-GRPC-RLTY option>       id@host:port:svcname,d=fakedest.com,pub=xxxx[,shortId=<hex>]"
     echo "    --lgt  <VLESS-GRPC-TLS option>        id@host:port:svcname"
     echo "    --lsp  <VLESS-SPLT-PLN option>        id@host:port:/webpath"
     echo "    --lst  <VLESS-SPLT-TLS option>        id@host:port:/webpath[,alpn=h3]"
     echo "    --lst3 <VLESS-SPLT-TLS-HTTP3 option>  id@host:port:/webpath"
-    echo "    --ltr  <VLESS-TCP-RLTY option>        id@host:port,d=dest.com,pub=xxxx[,shortId=abcd][,xtls]"
-    echo "    --ltrx <VLESS-TCP-RLTY-XTLS option>   id@host:port,d=dest.com,pub=xxxx[,shortId=abcd]"
+    echo "    --ltr  <VLESS-TCP-RLTY option>        id@host:port,d=dest.com,pub=xxxx[,shortId=<hex>][,xtls]"
+    echo "    --ltrx <VLESS-TCP-RLTY-XTLS option>   id@host:port,d=dest.com,pub=xxxx[,shortId=<hex>]"
     echo "    --ltt  <VLESS-TCP-TLS option>         id@host:port[,xtls]"
     echo "    --lttx <VLESS-TCP-TLS-XTLS option>    id@host:port"
     echo "    --lwp  <VLESS-WS-PLN option>          id@host:port:/wspath"
     echo "    --lwt  <VLESS-WS-TLS option>          id@host:port:/wspath"
+    echo "    --lxp  <VLESS-XHTTP-PLN option>       id@host:port:/webpath[,mode=packet-up|pu|stream-up|su|stream-one|so]"
+    echo "    --lxr  <VLESS-XHTTP-RLTY option>      id@host:port:/webpath,d=dest.com,pub=xxxx[,shortId=<hex>][,mode=packet-up|pu|stream-up|su|stream-one|so]"
+    echo "    --lxt  <VLESS-XHTTP-TLS option>       id@host:port:/webpath[,alpn=h3][,mode=packet-up|pu|stream-up|su|stream-one|so]"
+    echo "    --lxt3 <VLESS-XHTTP-TLS-HTTP3 option> id@host:port:/webpath[,mode=packet-up|pu|stream-up|su|stream-one|so]"
     echo "    --mtt  <VMESS-TCP-TLS option>         id@host:port"
     echo "    --mwp  <VMESS-WS-PLN option>          id@host:port:/wspath"
     echo "    --mwt  <VMESS-WS-TLS option>          id@host:port:/wspath"
@@ -43,12 +47,12 @@ usage() {
 
 Jrules='{"rules":[]}'
 
-TEMP=`getopt -o j:di --long lgp:,lgr:,lgt:,lsp:,lst:,lst3:,ltr:,ltrx:,ltt:,lttx:,lwp:,lwt:,mtt:,mwp:,mwt:,ttt:,twp:,twt:,stdin,debug,dns:,dns-local:,dns-local-cn,domain-direct:,domain-proxy:,domain-block:,ip-direct:,ip-proxy:,ip-block:,cn-direct,rules-path:json: -n "$0" -- $@`
+TEMP=`getopt -o j:di --long lgp:,lgr:,lgt:,lsp:,lst:,lst3:,ltr:,ltrx:,ltt:,lttx:,lwp:,lwt:,lxp:,lxr:,lxt:,lxt3:,mtt:,mwp:,mwt:,ttt:,twp:,twt:,stdin,debug,dns:,dns-local:,dns-local-cn,domain-direct:,domain-proxy:,domain-block:,ip-direct:,ip-proxy:,ip-block:,cn-direct,rules-path:json: -n "$0" -- $@`
 if [ $? != 0 ] ; then usage; exit 1 ; fi
 eval set -- "$TEMP"
 while true ; do
     case "$1" in
-        --lgp|--lgr|--lgt|--lsp|--lst|--ltr|--ltt|--lwp|--lwt|--mtt|--mwp|--mwt|--ttt|--twp|--twt)
+        --lgp|--lgr|--lgt|--lsp|--lst|--ltr|--ltt|--lwp|--lwt|--lxp|--lxr|--lxt|--mtt|--mwp|--mwt|--ttt|--twp|--twt)
             subcmd=`echo "$1"|tr -d "\-\-"`
             PXCMD="$DIR/proxy-${subcmd}.sh $2"
             shift 2
@@ -61,7 +65,12 @@ while true ; do
             ;;
         --lst3)
             # Alias of --lst options
-            # splitHTTP is the only option for H3 support from Xray-Core so far.
+            subcmd=`echo $1|tr -d '\-\-'|tr -d 3`
+            PXCMD="$DIR/proxy-${subcmd}.sh $2,alpn=h3"
+            shift 2
+            ;;
+        --lxt3)
+            # Alias of --lxt options
             subcmd=`echo $1|tr -d '\-\-'|tr -d 3`
             PXCMD="$DIR/proxy-${subcmd}.sh $2,alpn=h3"
             shift 2

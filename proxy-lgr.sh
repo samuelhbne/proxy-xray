@@ -1,8 +1,8 @@
 #!/bin/bash
 
 usage() {
-    >&2 echo -e "VLESS-GRPC-TLS proxy builder"
-    >&2 echo -e "Usage: proxy-lgr <id@domain.com:443:svcname><d=yahoo.com>,pub=xxxx[,shortId=abcd][,fingerprint=chrome]"
+    >&2 echo -e "VLESS-GRPC-REALITY proxy builder"
+    >&2 echo -e "Usage: proxy-lgr <id@domain.com:443:svcname>,<d=yahoo.com>,pub=xxxx[,shortId=abcd][,fingerprint=chrome]"
 }
 
 if [ -z "$1" ]; then
