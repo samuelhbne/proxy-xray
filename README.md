@@ -86,17 +86,21 @@ $ docker exec -t proxy-xray /qrcode
 $ docker run --rm samuelhbne/proxy-xray
 proxy-xray <connection-options>
     --lgp  <VLESS-GRPC-PLN option>        id@host:port:svcname
-    --lgr  <VLESS-GRPC-RLTY option>       id@host:port:svcname,d=fakedest.com,pub=xxxx[,shortId=abcd]
+    --lgr  <VLESS-GRPC-RLTY option>       id@host:port:svcname,d=fakedest.com,pub=xxxx[,shortId=<hex>]
     --lgt  <VLESS-GRPC-TLS option>        id@host:port:svcname
     --lsp  <VLESS-SPLT-PLN option>        id@host:port:/webpath
     --lst  <VLESS-SPLT-TLS option>        id@host:port:/webpath[,alpn=h3]
     --lst3 <VLESS-SPLT-TLS-HTTP3 option>  id@host:port:/webpath
-    --ltr  <VLESS-TCP-RLTY option>        id@host:port,d=dest.com,pub=xxxx[,shortId=abcd][,xtls]
-    --ltrx <VLESS-TCP-RLTY-XTLS option>   id@host:port,d=dest.com,pub=xxxx[,shortId=abcd]
+    --ltr  <VLESS-TCP-RLTY option>        id@host:port,d=dest.com,pub=xxxx[,shortId=<hex>][,xtls]
+    --ltrx <VLESS-TCP-RLTY-XTLS option>   id@host:port,d=dest.com,pub=xxxx[,shortId=<hex>]
     --ltt  <VLESS-TCP-TLS option>         id@host:port[,xtls]
     --lttx <VLESS-TCP-TLS-XTLS option>    id@host:port
     --lwp  <VLESS-WS-PLN option>          id@host:port:/wspath
     --lwt  <VLESS-WS-TLS option>          id@host:port:/wspath
+    --lxp  <VLESS-XHTTP-PLN option>       id@host:port:/webpath[,mode=packet-up|pu|stream-up|su|stream-one|so][,dl=<dlhost>[:<dlport>]]
+    --lxr  <VLESS-XHTTP-RLTY option>      id@host:port:/webpath,d=dest.com,pub=xxxx[,shortId=<hex>][,mode=packet-up|pu|stream-up|su|stream-one|so][,dl=<dlhost>[:<dlport>]]
+    --lxt  <VLESS-XHTTP-TLS option>       id@host:port:/webpath[,alpn=h3][,mode=packet-up|pu|stream-up|su|stream-one|so][,dl=<dlhost>[:<dlport>][,dlalpn=h3]]
+    --lxt3 <VLESS-XHTTP-TLS-HTTP3 option> id@host:port:/webpath[,mode=packet-up|pu|stream-up|su|stream-one|so]
     --mtt  <VMESS-TCP-TLS option>         id@host:port
     --mwp  <VMESS-WS-PLN option>          id@host:port:/wspath
     --mwt  <VMESS-WS-TLS option>          id@host:port:/wspath
@@ -105,7 +109,7 @@ proxy-xray <connection-options>
     --twt  <TROJAN-WS-TLS option>         password@host:port:/wspath
     -d|--debug                            Start in debug mode with verbose output
     -i|--stdin                            Read config from stdin instead of auto generation
-    -j|--json                             Json snippet to merge into the config. Say '{log:{loglevel:info}'
+    -j|--json                             Json snippet to merge into the config. Say '{log:{loglevel:info}}'
     --dns  <upstream-DNS-ip>              Designated upstream DNS server IP, 1.1.1.1 will be applied by default
     --dns-local-cn                        Enable China-accessible domains to be resolved in China
     --domain-direct <domain-rule>         Add a domain rule for direct routing, like geosite:geosite:geolocation-cn
