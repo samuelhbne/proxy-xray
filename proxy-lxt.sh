@@ -2,7 +2,7 @@
 
 usage() {
     >&2 echo -e "VLESS-XHTTP-TLS proxy builder"
-    >&2 echo -e "Usage: proxy-lxt <id@domain.com:443:/webpath>[,fingerprint=chrome][,alpn=h3][,mode=packet-up|stream-up|stream-one]"
+    >&2 echo -e "Usage: proxy-lxt <id@domain.com:443:/webpath>[,fingerprint=chrome][,alpn=h3][,mode=packet-up|stream-up|stream-one][,dl=<dlhost>[:<dlport>][,dlalpn=h3]]"
 }
 
 if [ -z "$1" ]; then
@@ -10,7 +10,7 @@ if [ -z "$1" ]; then
     usage; exit 1
 fi
 
-# id@domain.com:443:/webpath,fingerprint=chrome,mode=packet-up
+# id@domain.com:443:/webpath,fingerprint=chrome,mode=packet-up,dl=dlhost.com,dlalpn=h3
 args=(`echo $1 |tr ',' ' '`)
 dest="${args[0]}"
 for ext_opt in "${args[@]}"
@@ -19,6 +19,14 @@ do
     case "${kv[0]}" in
         a|alpn)
             ALPN+=("${kv[1]}")
+            ;;
+        dl)
+            dlvs=(`echo ${kv[1]} |tr ':' ' '`)
+            dlhost="${dlvs[0]}"
+            dlport="${dlvs[1]}"
+            ;;
+        dlalpn)
+            DLALPN+=("${kv[1]}")
             ;;
         f|fingerprint)
             fingerprint="${kv[1]}"
@@ -53,6 +61,14 @@ if [ -z "${port}" ]; then port=443; fi
 
 if ! [ "${port}" -eq "${port}" ] 2>/dev/null; then >&2 echo -e "Port number must be numeric.\n"; exit 1; fi
 
+if [ -n "${dlhost}" ]; then
+    if [ -z "${dlport}" ]; then dlport="${port}"; fi
+    if ! [ "${dlport}" -eq "${dlport}" ] 2>/dev/null; then >&2 echo -e "Download port must be numeric.\n"; exit 1; fi
+    if [ "${mode}" = "stream-one" ]; then >&2 echo -e "Error: dl= can not be used with mode=stream-one.\n"; exit 1; fi
+fi
+
+if [ -z "${dlhost}" ] && [ ${#DLALPN[@]} -gt 0 ]; then >&2 echo "Warning: dlalpn= ignored without dl="; fi
+
 # User settings
 Jusers=`jq -nc --arg uuid "${id}" '. += {"id":$uuid,"encryption":"none","level":0}'`
 
@@ -67,6 +83,16 @@ JstreamSettings=`jq -nc --arg serverName "${serverName}" --arg fingerprint "${fi
 JstreamSettings=$(echo "${JstreamSettings}" | jq -c 'if .tlsSettings.alpn == [] then del(.tlsSettings.alpn) else . end')
 JstreamSettings=$(echo "${JstreamSettings}" | jq -c --arg mode "${mode}" \
   'if $mode != "" then .xhttpSettings.mode = $mode else . end')
+
+# downloadSettings
+Jdlalpn=$(printf '%s\n' "${DLALPN[@]}" | jq -R 'select(length > 0)' | jq -sc)
+if [ -n "${dlhost}" ]; then
+    JstreamSettings=$(echo "${JstreamSettings}" | jq -c --arg dlhost "${dlhost}" --arg dlport "${dlport}" \
+      --arg sni "${serverName:-$host}" --argjson Jdlalpn "${Jdlalpn}" \
+    '.xhttpSettings.downloadSettings = ({"address":$dlhost,"port":($dlport|tonumber)}
+      + (del(.xhttpSettings.mode) | .tlsSettings.serverName = $sni
+         | if $Jdlalpn != [] then .tlsSettings.alpn = $Jdlalpn else . end))')
+fi
 
 Jproxy=`jq -nc --arg host "${host}" --argjson jvnext "${Jvnext}" --argjson jstreamSettings "${JstreamSettings}" \
 '. += { "tag":"proxy","protocol":"vless","settings":{"vnext":[$jvnext]},"streamSettings":$jstreamSettings}' `
